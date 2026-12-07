@@ -1,6 +1,7 @@
 module TextInput
 
 open System
+open System.IO
 
 /// Represents the source of text provided to the analyzer.
 type InputSource =
@@ -41,3 +42,51 @@ let private validateContent (emptyMessage: string) (text: string) : Result<strin
 /// Validates text entered or pasted directly in the GUI.
 let validateDirectInput (text: string) : Result<string, string> =
     validateContent "Please enter some text or load a .txt file." text
+
+/// Maps file-reading exceptions to clear user-facing error messages.
+let private formatFileReadError (ex: exn) : string =
+    match ex with
+    | :? UnauthorizedAccessException -> "Permission denied while trying to read the file."
+    | :? PathTooLongException -> "The selected file path is too long."
+    | :? IOException as ioEx -> sprintf "Unable to read the file: %s" ioEx.Message
+    | other -> sprintf "Unexpected error while reading the file: %s" other.Message
+
+/// Validates loaded file text, treating empty or whitespace-only files as an error.
+let private validateLoadedFileContent (content: string) : Result<string, string> =
+    validateContent "The selected .txt file is empty." content
+
+/// Validates that a file path points to an existing .txt file.
+let validateTxtFilePath (filePath: string) : Result<string, string> =
+    match String.IsNullOrWhiteSpace filePath with
+    | true -> Error "No file path was provided."
+    | false ->
+        match File.Exists filePath with
+        | false -> Error(sprintf "File not found: %s" filePath)
+        | true ->
+            match Path.GetExtension(filePath).ToLowerInvariant() with
+            | ".txt" -> Ok filePath
+            | "" -> Error "Invalid file type. Please select a .txt file."
+            | ext -> Error(sprintf "Unsupported file type '%s'. Only .txt files are supported." ext)
+
+/// Loads and validates text from a .txt file using System.IO.File.ReadAllText.
+let loadTextFromFile (filePath: string) : Result<string, string> =
+    match validateTxtFilePath filePath with
+    | Error err -> Error err
+    | Ok validPath ->
+        try
+            File.ReadAllText(validPath) |> validateLoadedFileContent
+        with ex ->
+            Error(formatFileReadError ex)
+
+/// Asynchronously loads and validates text from a .txt file.
+let loadTextFromFileAsync (filePath: string) : Async<Result<string, string>> =
+    async {
+        match validateTxtFilePath filePath with
+        | Error err -> return Error err
+        | Ok validPath ->
+            try
+                let! content = File.ReadAllTextAsync(validPath) |> Async.AwaitTask
+                return validateLoadedFileContent content
+            with ex ->
+                return Error(formatFileReadError ex)
+    }
