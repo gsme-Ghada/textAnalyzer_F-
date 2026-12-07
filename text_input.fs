@@ -2,6 +2,7 @@ module TextInput
 
 open System
 open System.IO
+open System.Windows.Forms
 
 /// Represents the source of text provided to the analyzer.
 type InputSource =
@@ -90,3 +91,42 @@ let loadTextFromFileAsync (filePath: string) : Async<Result<string, string>> =
             with ex ->
                 return Error(formatFileReadError ex)
     }
+
+/// Opens a Windows Forms file picker filtered to .txt files.
+/// Returns Some filePath when confirmed, or None when cancelled.
+let selectTxtFile () : string option =
+    use dialog = new OpenFileDialog()
+    dialog.Title <- "Select a Text File"
+    dialog.Filter <- "Text files (*.txt)|*.txt|All files (*.*)|*.*"
+    dialog.FilterIndex <- 1
+    dialog.CheckFileExists <- true
+    dialog.Multiselect <- false
+
+    match dialog.ShowDialog() with
+    | DialogResult.OK -> Some dialog.FileName
+    | _ -> None
+
+/// Lets the user choose a .txt file with OpenFileDialog and loads its validated content.
+/// Returns Ok None if the dialog is cancelled, Ok (Some file) on success,
+/// or Error message if the file is empty, unsupported, or unreadable.
+let browseAndLoadFile () : Result<LoadedFile option, string> =
+    match selectTxtFile () with
+    | None -> Ok None
+    | Some filePath ->
+        match loadTextFromFile filePath with
+        | Error err -> Error err
+        | Ok content ->
+            Ok(
+                Some
+                    {
+                        FilePath = filePath
+                        FileName = Path.GetFileName filePath
+                        Content = content
+                    }
+            )
+
+/// Loads and validates text from either direct GUI input or a .txt file path.
+let getTextFromSource (source: InputSource) : Result<string, string> =
+    match source with
+    | DirectInput text -> validateDirectInput text
+    | FileInput filePath -> loadTextFromFile filePath
