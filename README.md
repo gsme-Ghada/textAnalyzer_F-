@@ -44,7 +44,7 @@ dotnet run
 
 1. Type or paste text in the **Text** box, or click **Load .txt File** to open a text file.
 2. Click **Analyze**.
-3. The **Statistics** panel shows the number of words, sentences, paragraphs, and the average sentence length (Easy / Medium / Hard).
+3. The **Statistics** panel shows the number of words, sentences, paragraphs, and the average sentence length with a level: Easy (12 words or fewer), Medium (up to 20), Hard (more than 20).
 4. The **Most Frequent Words** panel shows the top words. Change **Top words** to show more or fewer.
 5. **Clear** empties the text and the results.
 
@@ -60,12 +60,18 @@ dotnet fsi tests.fsx
 
 The script prints `PASS`/`FAIL` for each case and ends with `All tests passed.`
 
+## Known Limitations
+
+- Sentences are detected by their ending punctuation (`.` `!` `?` `؟` `…`), so decimal numbers like `3.14` and abbreviations like `Dr.` are counted as sentence endings.
+- Words are split on any character that is not a letter, digit, or apostrophe, so `well-known` counts as two words.
+- Common words such as "the" are not filtered out of the most-frequent-words list.
+
 ## Functional Programming Concepts Used
 
 - Immutable data
 - First-class functions
 - Pattern matching
-- Sequences (`Seq.countBy`, `Seq.sortByDescending`, `Seq.take`, ...)
+- Sequences (`Seq.countBy`, `Seq.sortBy`, `Seq.truncate`, `Seq.fold`, ...)
 
 ## Team
 
