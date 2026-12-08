@@ -20,22 +20,45 @@ A desktop application built with **F#** and **Windows Forms** that analyzes text
 | `readability.fs` | Average sentence length |
 | `gui.fs` | Windows Forms interface |
 | `Program.fs` | Entry point, connects the functions to the GUI |
+| `tests.fsx` | Tests for the analysis logic |
 
 > File order in `textAnalyzer_F-.fsproj` matters: `tokenizer.fs` comes first, and `gui.fs` and `Program.fs` come last.
 
 ## Requirements
 
-- Windows
-- [.NET SDK](https://dotnet.microsoft.com/download) 8.0 or later
+- Windows (the GUI uses Windows Forms)
+- [.NET SDK 11.0](https://dotnet.microsoft.com/download) (the project targets `net11.0-windows`)
+
+Check your version with `dotnet --version` (it should start with `11.`).
 
 ## How to Run
 
 ```
-git clone <repo-link>
+git clone https://github.com/gsme-Ghada/textAnalyzer_F-.git
 cd textAnalyzer_F-
 dotnet build
 dotnet run
 ```
+
+## How to Use
+
+1. Type or paste text in the **Text** box, or click **Load .txt File** to open a text file.
+2. Click **Analyze**.
+3. The **Statistics** panel shows the number of words, sentences, paragraphs, and the average sentence length (Easy / Medium / Hard).
+4. The **Most Frequent Words** panel shows the top words. Change **Top words** to show more or fewer.
+5. **Clear** empties the text and the results.
+
+Empty text, empty files, and non-`.txt` files show a clear error message instead of crashing.
+
+## Tests
+
+The analysis logic (tokenizer, counting, frequency, readability) has tests with English, Arabic, empty text, and multiple paragraphs:
+
+```
+dotnet fsi tests.fsx
+```
+
+The script prints `PASS`/`FAIL` for each case and ends with `All tests passed.`
 
 ## Functional Programming Concepts Used
 
