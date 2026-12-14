@@ -60,6 +60,8 @@ dotnet fsi tests.fsx
 
 The script prints `PASS`/`FAIL` for each case and ends with `All tests passed.`
 
+The tests do not need the GUI, so they also run on macOS and Linux.
+
 ## Known Limitations
 
 - Sentences are detected by their ending punctuation (`.` `!` `?` `؟` `…`), so decimal numbers like `3.14` and abbreviations like `Dr.` are counted as sentence endings.
